@@ -1,0 +1,28 @@
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy import ForeignKey, Float, String, DateTime
+from datetime import datetime
+from typing import List
+
+class Base(DeclarativeBase):
+    pass
+
+class Conta(Base):
+    __tablename__ = "contas"
+    
+    id: Mapped[int] = mapped_column(primary_key=True)
+    titular: Mapped[str] = mapped_column(String(100))
+    saldo: Mapped[float] = mapped_column(Float, default=0.0)
+    
+    # Relação: Uma conta tem muitas transações
+    transacoes: Mapped[List["Transacao"]] = relationship(back_populates="conta")
+
+class Transacao(Base):
+    __tablename__ = "transacoes"
+    
+    id: Mapped[int] = mapped_column(primary_key=True)
+    valor: Mapped[float] = mapped_column(Float)
+    tipo: Mapped[str] = mapped_column(String(20)) # 'saque' ou 'deposito'
+    data: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    
+    conta_id: Mapped[int] = mapped_column(ForeignKey("contas.id"))
+    conta: Mapped["Conta"] = relationship(back_populates="transacoes")
